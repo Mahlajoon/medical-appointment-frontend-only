@@ -1,0 +1,12 @@
+import { useMemo, useState } from 'react';
+import { Search, Stethoscope } from 'lucide-react';
+import { Link } from '@/router';
+import { useData } from '@/context/DataContext';
+import { useLang } from '@/context/LanguageContext';
+export function DoctorsPage(){
+ const {t,lang}=useLang();const {doctors,specialties}=useData();const [search,setSearch]=useState('');const [filter,setFilter]=useState('');
+ const filtered=useMemo(()=>doctors.filter(d=>(lang==='fa'?d.full_name_fa:d.full_name_en).toLowerCase().includes(search.toLowerCase())&&(!filter||d.specialty_id===filter)),[doctors,search,filter,lang]);
+ return <div className="mx-auto max-w-6xl px-4 py-8"><h1 className="mb-6 text-2xl font-bold text-teal-900">{t('doctors')}</h1>
+ <div className="mb-6 flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search className="absolute top-3 h-4 w-4 text-gray-400 ltr:left-3 rtl:right-3"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('searchDoctor')} className="w-full rounded-xl border border-gray-200 bg-white py-2.5 text-sm shadow-sm outline-none ltr:pl-9 ltr:pr-3 rtl:pr-9 rtl:pl-3"/></div><select value={filter} onChange={e=>setFilter(e.target.value)} className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm"><option value="">{t('allSpecialties')}</option>{specialties.map(s=><option key={s.id} value={s.id}>{lang==='fa'?s.name_fa:s.name_en}</option>)}</select></div>
+ {filtered.length===0&&<p className="py-16 text-center text-gray-500">{t('noDoctors')}</p>}<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map(d=>{const spec=specialties.find(s=>s.id===d.specialty_id);return <div key={d.id} className="flex flex-col rounded-2xl border border-teal-100 bg-white p-5 shadow-sm transition hover:shadow-md"><span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-teal-100 text-teal-700"><Stethoscope className="h-6 w-6"/></span><h2 className="font-bold text-teal-900">{lang==='fa'?d.full_name_fa:d.full_name_en}</h2><span className="mb-2 mt-1 inline-block w-fit rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700">{spec?(lang==='fa'?spec.name_fa:spec.name_en):''}</span><p className="mb-4 flex-1 text-sm leading-relaxed text-gray-600">{lang==='fa'?d.bio_fa:d.bio_en}</p><Link to={`/doctors/${d.id}`} className="mt-auto inline-flex items-center justify-center rounded-xl bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700">{t('book')}</Link></div>})}</div></div>;
+}
